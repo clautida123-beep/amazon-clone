@@ -4,12 +4,7 @@ import { formatCurrency } from '../utils/money.js';
 import {hello} from 'https://unpkg.com/supersimpledev@1.0.1/hello.esm.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import {deliveryOptions, getDeliveryOption} from '../../data/deliveryOptions.js';
-
-hello();
-
-const today = dayjs();
-const deliveryDate= today.add(7, 'days');
-console.log(deliveryDate.format('dddd, MMMM D'));
+import { renderPaymentSummary } from './paymentSummary.js';
 
 export function renderOrderSummary() {
   let cartSummaryHTML ='';
@@ -99,7 +94,10 @@ export function renderOrderSummary() {
         const isChecked = deliveryOption.id === cartItem.deliveryOptionId;
 
     html+=  `
-          <div class="delivery-option">
+          <div class="delivery-option js-delivery-option"
+            data-product-id="${matchingProduct.id}"
+            data-delivery-option-id="${deliveryOption.id}"
+          >
             <input type="radio"
               ${isChecked ? 'checked' : ''}
               class="delivery-option-input"
@@ -113,7 +111,7 @@ export function renderOrderSummary() {
                 </div>
             </div>
           </div>
-      `
+      `;
   });
 
     return html;
@@ -131,6 +129,8 @@ export function renderOrderSummary() {
             `.js-cart-item-container-${productId}`
           );
           container.remove();
+
+          renderPaymentSummary();
         });
     });
 
@@ -140,6 +140,7 @@ export function renderOrderSummary() {
           const {productId, deliveryOptionId} = element.dataset;
           updateDeliveryOption(productId, deliveryOptionId);
           renderOrderSummary();
+          renderPaymentSummary();
         });
       });
 }
